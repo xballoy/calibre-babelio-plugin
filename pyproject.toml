@@ -9,8 +9,8 @@ dependencies = []
 dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.7",
-    "mypy==2.4.1",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
     "beautifulsoup4==4.15.0",
     "lxml==6.2.1",
     "html5lib==1.1",
