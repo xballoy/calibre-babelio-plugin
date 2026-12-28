@@ -68,7 +68,8 @@ Open *Preferences → Metadata download → Babelio → Configure*:
 - **jstsToken**: the cookie value described above (optional; leave blank unless Babelio blocks you).
 - **User-Agent**: optional; defaults to a recent Chrome string. Kept as a safety lever in case
   Babelio later binds the token to a User-Agent.
-- **Min request interval**: seconds between requests (default 1.2). Keep this reasonable.
+- **Min request interval**: minimum seconds between requests (default 1.2). Each pause is randomly
+  extended, up to twice this value. Keep this reasonable.
 - **Test connection**: does one live request and reports whether Babelio accepts it.
 - **Metadata to import**: toggles for comments, publication date, publisher, rating, series, tags.
 - **Max results**, **Allow covers**, **Verbosity**.

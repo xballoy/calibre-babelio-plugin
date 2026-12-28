@@ -77,7 +77,8 @@ class FakeBrowser:
 
 def _client(browser: FakeBrowser, *, cookie: str = "token", **kwargs: object) -> BabelioClient:
     kwargs.setdefault("_shared", _SharedRequestState())
-    return BabelioClient(browser, cookie, "UA/1.0", min_interval=0.0, **kwargs)  # type: ignore[arg-type]
+    kwargs.setdefault("min_interval", 0.0)
+    return BabelioClient(browser, cookie, "UA/1.0", **kwargs)  # type: ignore[arg-type]
 
 
 def _http_error(code: int) -> urllib.error.HTTPError:
@@ -224,23 +225,41 @@ def test_get_author_bibliography_fetches_the_path_on_babelio() -> None:
     assert browser.opened == ["https://www.babelio.com/auteur/Maxime-Chattam/2038/bibliographie"]
 
 
-def test_rate_limit_sleeps_when_requests_are_too_close(tmp_path: Path) -> None:
+@pytest.mark.parametrize(("jitter", "expected_sleep"), [(0.0, 0.8), (0.5, 1.4), (1.0, 2.0)])
+def test_rate_limit_waits_between_one_and_two_minimum_intervals(
+    tmp_path: Path, jitter: float, expected_sleep: float
+) -> None:
     sleeps: list[float] = []
     clock_values = iter([0.4, 1.0])
-    client = BabelioClient(
+    client = _client(
         FakeBrowser(b"img"),
-        "token",
-        "UA/1.0",
-        min_interval=1.0,
+        min_interval=1.2,
         lockfile_path=tmp_path / "circuit.lock",
         _clock=lambda: next(clock_values),
         _sleep=sleeps.append,
-        _shared=_SharedRequestState(),
+        _jitter=lambda: jitter,
     )
 
     client.fetch_image(_COVER_URL)
 
-    assert sleeps == [pytest.approx(0.6)]
+    assert sleeps == [pytest.approx(expected_sleep)]
+
+
+def test_delays_vary_by_default_and_never_drop_below_the_minimum(tmp_path: Path) -> None:
+    sleeps: list[float] = []
+    client = _client(
+        FakeBrowser(b"img"),
+        min_interval=1.2,
+        lockfile_path=tmp_path / "circuit.lock",
+        _clock=lambda: 0.0,
+        _sleep=sleeps.append,
+    )
+
+    for _ in range(20):
+        client.fetch_image(_COVER_URL)
+
+    assert len(set(sleeps)) > 1
+    assert all(1.2 <= sleep <= 2.4 for sleep in sleeps)
 
 
 def test_expired_circuit_lockfile_is_removed_and_request_proceeds(tmp_path: Path) -> None:

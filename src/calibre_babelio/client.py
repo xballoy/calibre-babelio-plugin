@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import re
 import tempfile
 import threading
@@ -123,6 +124,7 @@ class BabelioClient:
         cooldown: float = _DEFAULT_COOLDOWN,
         _clock: Callable[[], float] = time.monotonic,
         _sleep: Callable[[float], None] = time.sleep,
+        _jitter: Callable[[], float] = random.random,
         _now_wall: Callable[[], float] = time.time,
         _shared: _SharedRequestState = _SHARED_REQUEST_STATE,
     ) -> None:
@@ -137,6 +139,7 @@ class BabelioClient:
         self._cooldown = cooldown
         self._clock = _clock
         self._sleep = _sleep
+        self._jitter = _jitter
         self._now_wall = _now_wall
         self._shared = _shared
         self._setup_browser()
@@ -236,8 +239,9 @@ class BabelioClient:
         # Caller holds `request_lock`, which is what guards `_SharedRequestState`.
         shared = self._shared
         elapsed = self._clock() - shared.last_request_at
-        if elapsed < self._min_interval:
-            self._sleep(self._min_interval - elapsed)
+        delay = self._min_interval * (1 + self._jitter())
+        if elapsed < delay:
+            self._sleep(delay - elapsed)
         shared.last_request_at = self._clock()
 
     def _check_circuit(self) -> None:

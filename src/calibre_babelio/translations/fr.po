@@ -101,11 +101,13 @@ msgstr "User-Agent du navigateur (facultatif) :"
 
 #: src/calibre_babelio/config.py:168
 msgid ""
-"Minimum pause between requests to Babelio. Higher is slower but safer "
-"against rate-limiting."
+"Minimum pause between requests to Babelio. Each pause is randomly "
+"extended, up to twice this value. Higher is slower but safer against "
+"rate-limiting."
 msgstr ""
-"Pause minimale entre les requêtes vers Babelio. Plus elle est longue, "
-"plus c'est lent mais sûr contre la limitation de débit."
+"Pause minimale entre les requêtes vers Babelio. Chaque pause est allongée"
+" aléatoirement, jusqu'au double de cette valeur. Plus elle est longue, "
+"plus c'est lent, mais plus c'est sûr face à la limitation de débit."
 
 #: src/calibre_babelio/config.py:172
 msgid "Minimum delay between requests:"
