@@ -32,7 +32,10 @@ from .worker import WorkerConfig
 if TYPE_CHECKING:
 
     def _(text: str) -> str: ...
+    def load_translations() -> None: ...
 
+
+load_translations()
 
 prefs = JSONConfig("plugins/babelio")
 prefs.defaults["jsts_token"] = ""
@@ -106,12 +109,12 @@ class ConfigWidget(QWidget):  # type: ignore[misc]
 
         help_label = QLabel(
             _(
-                "Babelio blocks automated requests. The <b>jstsToken</b> cookie proves a request "
-                "comes from a real logged-in browser session, so the plugin needs a copy of yours:"
+                "The <b>jstsToken</b> cookie is optional. If Babelio blocks the plugin, copy the "
+                "cookie your browser receives after passing Babelio's security check:"
             )
             + "<ol>"
             + "<li>"
-            + _("Open www.babelio.com in your browser and log in.")
+            + _("Open www.babelio.com in your browser and complete the security check.")
             + "</li><li>"
             + _(
                 "Open DevTools (F12) → <b>Application</b> tab → <b>Storage ▸ Cookies</b> → "
@@ -123,8 +126,8 @@ class ConfigWidget(QWidget):  # type: ignore[misc]
             + _("Paste it below.")
             + "</li></ol>"
             + _(
-                "<i>This token expires after about 3 weeks; when imports start failing, repeat "
-                "these steps to paste a fresh one.</i>"
+                "<i>No security check or no jstsToken row? See the plugin's README. The token "
+                "expires after about 3 weeks; when imports start failing, repeat these steps.</i>"
             ),
             group,
         )
@@ -137,14 +140,14 @@ class ConfigWidget(QWidget):  # type: ignore[misc]
         outer.addLayout(form)
 
         self.jsts_token = QLineEdit(group)
-        self.jsts_token.setPlaceholderText(_("Paste the jstsToken value here"))
+        self.jsts_token.setPlaceholderText(_("Leave blank unless Babelio blocks the plugin"))
         self.jsts_token.setToolTip(
             _(
-                "The Babelio session cookie. Expires after about 3 weeks; paste a fresh one when "
-                "imports start failing."
+                "Proves you passed Babelio's security check. Expires after about 3 weeks; paste a "
+                "fresh one when imports start failing."
             )
         )
-        form.addRow(_("Babelio cookie (jstsToken):"), self.jsts_token)
+        form.addRow(_("Babelio cookie (jstsToken, optional):"), self.jsts_token)
 
         self.user_agent = QLineEdit(group)
         self.user_agent.setPlaceholderText(_DEFAULT_USER_AGENT)
@@ -238,10 +241,7 @@ class ConfigWidget(QWidget):  # type: ignore[misc]
 
     def _on_test_connection(self) -> None:
         cookie = self.jsts_token.text().strip()
-        user_agent = self.user_agent.text().strip() or _DEFAULT_USER_AGENT
-        if not cookie:
-            QMessageBox.warning(self, _("Test connection"), _("Enter a jstsToken cookie first."))
-            return
+        user_agent = self.user_agent.text().strip()
 
         self.test_button.setEnabled(False)
         self.test_status.setText(_("Testing…"))
@@ -279,20 +279,8 @@ class ConfigWidget(QWidget):  # type: ignore[misc]
         return _("Connection failed: {error}").format(error=detail)
 
     def save_settings(self) -> None:
-        cookie = self.jsts_token.text().strip()
-        user_agent = self.user_agent.text().strip()
-        if not cookie or not user_agent:
-            QMessageBox.warning(
-                self,
-                _("Babelio settings"),
-                _(
-                    "The Babelio cookie and User-Agent are both required for imports to work. "
-                    "Saving anyway, but identify will fail until they are filled in."
-                ),
-            )
-
-        prefs["jsts_token"] = cookie
-        prefs["user_agent"] = user_agent
+        prefs["jsts_token"] = self.jsts_token.text().strip()
+        prefs["user_agent"] = self.user_agent.text().strip()
         prefs["min_interval"] = self.min_interval.value()
         prefs["max_results"] = self.max_results.value()
         prefs["comments"] = self.comments.isChecked()

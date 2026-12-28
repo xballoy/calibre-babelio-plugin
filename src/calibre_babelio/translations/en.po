@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: calibre-babelio-plugin 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:11-0500\n"
+"POT-Creation-Date: 2026-12-28 16:15-0500\n"
 "PO-Revision-Date: 2026-06-10 13:27-0400\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -23,140 +23,137 @@ msgstr ""
 msgid "Downloads metadata and covers from Babelio (babelio.com)"
 msgstr ""
 
-#: src/calibre_babelio/config.py:104
+#: src/calibre_babelio/config.py:107
 msgid "Babelio connection (anti-bot)"
 msgstr ""
 
-#: src/calibre_babelio/config.py:109
+#: src/calibre_babelio/config.py:112
 msgid ""
-"Babelio blocks automated requests. The <b>jstsToken</b> cookie proves a "
-"request comes from a real logged-in browser session, so the plugin needs "
-"a copy of yours:"
-msgstr ""
-
-#: src/calibre_babelio/config.py:114
-msgid "Open www.babelio.com in your browser and log in."
+"The <b>jstsToken</b> cookie is optional. If Babelio blocks the plugin, "
+"copy the cookie your browser receives after passing Babelio's security "
+"check:"
 msgstr ""
 
 #: src/calibre_babelio/config.py:117
+msgid "Open www.babelio.com in your browser and complete the security check."
+msgstr ""
+
+#: src/calibre_babelio/config.py:120
 msgid ""
 "Open DevTools (F12) → <b>Application</b> tab → <b>Storage ▸ Cookies</b> →"
 " <code>https://www.babelio.com</code>."
 msgstr ""
 
-#: src/calibre_babelio/config.py:121
+#: src/calibre_babelio/config.py:124
 msgid "Find the <b>jstsToken</b> row and copy its <b>Value</b>."
 msgstr ""
 
-#: src/calibre_babelio/config.py:123
+#: src/calibre_babelio/config.py:126
 msgid "Paste it below."
 msgstr ""
 
-#: src/calibre_babelio/config.py:126
+#: src/calibre_babelio/config.py:129
 msgid ""
-"<i>This token expires after about 3 weeks; when imports start failing, "
-"repeat these steps to paste a fresh one.</i>"
-msgstr ""
-
-#: src/calibre_babelio/config.py:140
-msgid "Paste the jstsToken value here"
+"<i>No security check or no jstsToken row? See the plugin's README. The "
+"token expires after about 3 weeks; when imports start failing, repeat "
+"these steps.</i>"
 msgstr ""
 
 #: src/calibre_babelio/config.py:143
+msgid "Leave blank unless Babelio blocks the plugin"
+msgstr ""
+
+#: src/calibre_babelio/config.py:146
 msgid ""
-"The Babelio session cookie. Expires after about 3 weeks; paste a fresh "
-"one when imports start failing."
+"Proves you passed Babelio's security check. Expires after about 3 weeks; "
+"paste a fresh one when imports start failing."
 msgstr ""
 
-#: src/calibre_babelio/config.py:147
-msgid "Babelio cookie (jstsToken):"
+#: src/calibre_babelio/config.py:150
+msgid "Babelio cookie (jstsToken, optional):"
 msgstr ""
 
-#: src/calibre_babelio/config.py:153
+#: src/calibre_babelio/config.py:156
 msgid ""
 "Sent with every request; leave as-is unless requests are being blocked. "
 "Use the same browser you copied the cookie from for best results."
 msgstr ""
 
-#: src/calibre_babelio/config.py:157
+#: src/calibre_babelio/config.py:160
 msgid "Browser User-Agent (optional):"
 msgstr ""
 
-#: src/calibre_babelio/config.py:165
+#: src/calibre_babelio/config.py:168
 msgid ""
 "Minimum pause between requests to Babelio. Higher is slower but safer "
 "against rate-limiting."
 msgstr ""
 
-#: src/calibre_babelio/config.py:169
+#: src/calibre_babelio/config.py:172
 msgid "Minimum delay between requests:"
 msgstr ""
 
-#: src/calibre_babelio/config.py:172 src/calibre_babelio/config.py:243
-#: src/calibre_babelio/config.py:264 src/calibre_babelio/config.py:269
+#: src/calibre_babelio/config.py:175 src/calibre_babelio/config.py:264
+#: src/calibre_babelio/config.py:269
 msgid "Test connection"
 msgstr ""
 
-#: src/calibre_babelio/config.py:183
+#: src/calibre_babelio/config.py:186
 msgid "Metadata to import"
 msgstr ""
 
-#: src/calibre_babelio/config.py:185
+#: src/calibre_babelio/config.py:188
 msgid "Choose which fields to fetch from Babelio."
 msgstr ""
 
-#: src/calibre_babelio/config.py:189
+#: src/calibre_babelio/config.py:192
 msgid "Comments"
 msgstr ""
 
-#: src/calibre_babelio/config.py:190
+#: src/calibre_babelio/config.py:193
 msgid "Published date"
 msgstr ""
 
-#: src/calibre_babelio/config.py:191
+#: src/calibre_babelio/config.py:194
 msgid "Publisher"
 msgstr ""
 
-#: src/calibre_babelio/config.py:192
+#: src/calibre_babelio/config.py:195
 msgid "Rating"
 msgstr ""
 
-#: src/calibre_babelio/config.py:193
+#: src/calibre_babelio/config.py:196
 msgid "Series"
 msgstr ""
 
-#: src/calibre_babelio/config.py:194
+#: src/calibre_babelio/config.py:197
 msgid "Tags"
 msgstr ""
 
-#: src/calibre_babelio/config.py:203
+#: src/calibre_babelio/config.py:206
 msgid "Advanced options"
 msgstr ""
 
-#: src/calibre_babelio/config.py:211
+#: src/calibre_babelio/config.py:214
 msgid ""
 "How many search hits to look up; higher finds more but is slower and "
 "riskier."
 msgstr ""
 
-#: src/calibre_babelio/config.py:213
+#: src/calibre_babelio/config.py:216
 msgid "Max results:"
 msgstr ""
 
-#: src/calibre_babelio/config.py:215
+#: src/calibre_babelio/config.py:218
 msgid "Allow cover download"
 msgstr ""
 
-#: src/calibre_babelio/config.py:220
+#: src/calibre_babelio/config.py:223
 msgid "Higher = more diagnostic logging."
 msgstr ""
 
-#: src/calibre_babelio/config.py:221
+#: src/calibre_babelio/config.py:224
 msgid "Verbosity:"
-msgstr ""
-
-#: src/calibre_babelio/config.py:243
-msgid "Enter a jstsToken cookie first."
 msgstr ""
 
 #: src/calibre_babelio/config.py:247
@@ -172,31 +169,21 @@ msgstr ""
 msgid "Connection failed: {error}"
 msgstr ""
 
-#: src/calibre_babelio/config.py:287
-msgid "Babelio settings"
-msgstr ""
-
-#: src/calibre_babelio/config.py:289
-msgid ""
-"The Babelio cookie and User-Agent are both required for imports to work. "
-"Saving anyway, but identify will fail until they are filled in."
-msgstr ""
-
-#: src/calibre_babelio/errors.py:28
+#: src/calibre_babelio/errors.py:29
 msgid ""
 "Babelio rejected the configured jstsToken cookie (it has likely expired):"
 " paste a fresh one in the plugin settings (Preferences → Metadata "
 "download → Babelio → Configure)."
 msgstr ""
 
-#: src/calibre_babelio/errors.py:36
+#: src/calibre_babelio/errors.py:37
 msgid ""
-"No Babelio jstsToken cookie is configured: paste one in the plugin "
-"settings (Preferences → Metadata download → Babelio → Configure) before "
-"importing."
+"Babelio asked for a security check and no jstsToken cookie is configured:"
+" follow the steps in the plugin settings (Preferences → Metadata download"
+" → Babelio → Configure) to copy one from your browser."
 msgstr ""
 
-#: src/calibre_babelio/errors.py:43
+#: src/calibre_babelio/errors.py:45
 msgid ""
 "Babelio access is temporarily blocked to avoid an IP ban: try again "
 "later, or run “Test connection” in the plugin settings (Preferences → "

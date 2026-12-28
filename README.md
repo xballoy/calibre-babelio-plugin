@@ -11,36 +11,42 @@ populated by that plugin keep working.
 
 ## How it works: the `jstsToken` cookie
 
-Babelio gates access behind a JavaScript-challenge cookie: headless requests get **HTTP 403** unless
-they carry a valid, browser-obtained **`jstsToken`** cookie. The plugin therefore cannot work until
-you paste a fresh token into its settings. There is no way around this; the token is the single
-thing that unlocks access.
+Babelio challenges some visitors with a security check (a slider to drag). Until it is passed, every
+request gets **HTTP 403**. A browser that passes it receives a **`jstsToken`** cookie, and the plugin
+can use a copy of that cookie.
+
+The token is **optional**: try the plugin without it first, using **Test connection** in the
+settings. If Babelio blocks the plugin, copy a token from your browser.
 
 ### Where to get the token
 
-Babelio only sets the `jstsToken` cookie on visits it decides to challenge. Sometimes that means
-a slider puzzle to solve, other times the site just loads normally and no such cookie ever gets
-set. When the challenge does show up:
-
-1. Open https://www.babelio.com/ in your browser and complete the puzzle if one is shown.
+1. Open https://www.babelio.com/ in your browser and complete the security check.
 2. Open the developer tools (F12) → **Application** (Chrome/Edge) or **Storage** (Firefox) →
    **Cookies** → `https://www.babelio.com`.
 3. Copy the **value** of the cookie named **`jstsToken`**.
 
-If there's no `jstsToken` row at all, this visit just wasn't challenged, so there's nothing to
-copy yet. That's entirely up to Babelio's own anti-bot checks, not something the plugin or you can
-force. Try again another time.
-
 The cookie is `HttpOnly`, so it is **not** readable from the JavaScript console; you must copy it
 from the Cookies panel. It is also `Secure` (HTTPS only) and host-only to `www.babelio.com`.
+
+### No security check in your browser?
+
+Babelio can let your browser through while blocking the plugin on the same connection. There is then
+no `jstsToken` row to copy. Opening Babelio with the plugin's User-Agent may trigger the check. This
+isn't guaranteed to work. In Chrome or Edge:
+
+1. Open a private window, then the developer tools (F12) → **⋮** → **More tools** → **Network
+   conditions**.
+2. Under **User agent**, untick **Use browser default** and paste the User-Agent shown in the
+   plugin settings.
+3. Keep the developer tools open, load https://www.babelio.com/, complete the check and copy the
+   token as above.
 
 ### Lifetime and expiry
 
 A pasted token is usable for **about three weeks** (≈ 21 days), though Babelio may invalidate it
-sooner after an IP change or abuse. When it's missing or Babelio rejects it, identify returns a
-translated message telling you which and pointing at *Preferences → Metadata download → Babelio →
-Configure*, and the plugin stops calling Babelio. Just copy a fresh token from your browser and
-paste it again.
+sooner after an IP change or abuse. When Babelio blocks a request, identify returns a translated
+message saying whether a token is missing or was rejected, and pointing at *Preferences → Metadata
+download → Babelio → Configure*. Copy a fresh token from your browser and paste it there.
 
 ## Requirements
 
@@ -59,11 +65,11 @@ After installing, open *Preferences → Metadata download* and make sure **Babel
 
 Open *Preferences → Metadata download → Babelio → Configure*:
 
-- **jstsToken**: the cookie value described above (required).
+- **jstsToken**: the cookie value described above (optional; leave blank unless Babelio blocks you).
 - **User-Agent**: optional; defaults to a recent Chrome string. Kept as a safety lever in case
   Babelio later binds the token to a User-Agent.
 - **Min request interval**: seconds between requests (default 1.2). Keep this reasonable.
-- **Test connection**: does one live request and reports whether the token is valid.
+- **Test connection**: does one live request and reports whether Babelio accepts it.
 - **Metadata to import**: toggles for comments, publication date, publisher, rating, series, tags.
 - **Max results**, **Allow covers**, **Verbosity**.
 - **Tag relevance thresholds**: minimum Babelio relevance for genre / theme / place / period tags.

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from http.cookiejar import Cookie, CookieJar
+
 from calibre_babelio._browser import CalibreBrowserAdapter
 
 
@@ -19,6 +21,7 @@ class FakeRequest:
 
 class FakeBrowser:
     def __init__(self) -> None:
+        self.cookiejar = CookieJar()
         self.user_agent: str | None = None
         self.set_headers: list[tuple[str, str]] = []
         self.cookies: list[tuple[str, str, str, str]] = []
@@ -93,3 +96,42 @@ def test_setup_methods_delegate_to_browser() -> None:
     assert browser.set_headers == [("Accept-Language", "fr-FR")]
     assert browser.cookies == [("jstsToken", "tok", "www.babelio.com", "/")]
     assert adapter.geturl() == "https://final.example"
+
+
+def _cookie(name: str) -> Cookie:
+    return Cookie(
+        version=0,
+        name=name,
+        value="value",
+        port=None,
+        port_specified=False,
+        domain="www.babelio.com",
+        domain_specified=True,
+        domain_initial_dot=False,
+        path="/",
+        path_specified=True,
+        secure=False,
+        expires=None,
+        discard=False,
+        comment=None,
+        comment_url=None,
+        rest={},
+    )
+
+
+def test_clear_cookie_removes_only_the_named_cookie() -> None:
+    adapter, browser = _adapter()
+    browser.cookiejar.set_cookie(_cookie("jstsToken"))
+    browser.cookiejar.set_cookie(_cookie("PHPSESSID"))
+
+    adapter.clear_cookie("jstsToken", "www.babelio.com")
+
+    assert [cookie.name for cookie in browser.cookiejar] == ["PHPSESSID"]
+
+
+def test_clear_cookie_tolerates_an_absent_cookie() -> None:
+    adapter, browser = _adapter()
+
+    adapter.clear_cookie("jstsToken", "www.babelio.com")
+
+    assert list(browser.cookiejar) == []

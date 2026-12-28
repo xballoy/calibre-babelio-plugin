@@ -75,6 +75,7 @@ class BrowserProtocol(Protocol):
     def set_user_agent(self, newval: str) -> None: ...
     def set_header(self, header: str, value: str) -> None: ...
     def set_simple_cookie(self, name: str, value: str, domain: str, path: str = "/") -> None: ...
+    def clear_cookie(self, name: str, domain: str, path: str = "/") -> None: ...
     def open(
         self,
         url: str,
@@ -126,8 +127,8 @@ class BabelioClient:
         _shared: _SharedRequestState = _SHARED_REQUEST_STATE,
     ) -> None:
         self._browser = browser
-        self._cookie = cookie
-        self._user_agent = user_agent
+        self._cookie = cookie.strip()
+        self._user_agent = user_agent.strip() or _DEFAULT_USER_AGENT
         self._min_interval = min_interval
         self._lockfile_path = lockfile_path or (
             Path(tempfile.gettempdir()) / _CIRCUIT_LOCKFILE_NAME
@@ -144,7 +145,10 @@ class BabelioClient:
         self._browser.set_user_agent(self._user_agent)
         self._browser.set_header("Accept-Language", _ACCEPT_LANGUAGE)
         # Host-only on www.babelio.com, not broadened to .babelio.com.
-        self._browser.set_simple_cookie(_COOKIE_NAME, self._cookie, _COOKIE_DOMAIN)
+        if self._cookie:
+            self._browser.set_simple_cookie(_COOKIE_NAME, self._cookie, _COOKIE_DOMAIN)
+        else:
+            self._browser.clear_cookie(_COOKIE_NAME, _COOKIE_DOMAIN)
 
     def get_book_page(self, babelio_id: str, *, timeout: float = 30.0) -> FetchResult:
         return self._fetch(f"{_BASE_URL}/livres/{babelio_id}", None, {}, timeout)
@@ -211,8 +215,6 @@ class BabelioClient:
         record_blocks: bool = True,
         check_circuit: bool = True,
     ) -> FetchResult:
-        if not self._cookie.strip():
-            raise BabelioTokenMissing(_TOKEN_MISSING_MESSAGE)
         is_babelio = urllib.parse.urlsplit(url).hostname == _COOKIE_DOMAIN
         with self._shared.request_lock:
             if check_circuit:
@@ -256,4 +258,6 @@ class BabelioClient:
             if self._shared.consecutive_blocks >= self._block_threshold:
                 self._lockfile_path.touch()
                 self._shared.consecutive_blocks = 0
+        if not self._cookie:
+            raise BabelioTokenMissing(_TOKEN_MISSING_MESSAGE)
         raise BabelioBlocked(_TOKEN_EXPIRED_MESSAGE)

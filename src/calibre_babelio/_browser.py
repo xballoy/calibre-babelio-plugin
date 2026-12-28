@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
@@ -10,7 +11,13 @@ if TYPE_CHECKING:
     from .client import _Response
 
 
+class _CookieJar(Protocol):
+    def clear(self, domain: str, path: str, name: str) -> None: ...
+
+
 class _MechanizeBrowser(Protocol):
+    @property
+    def cookiejar(self) -> _CookieJar: ...
     def set_user_agent(self, newval: str) -> None: ...
     def set_header(self, header: str, value: str) -> None: ...
     def set_simple_cookie(self, name: str, value: str, domain: str, path: str = ...) -> None: ...
@@ -37,6 +44,10 @@ class CalibreBrowserAdapter:
 
     def set_simple_cookie(self, name: str, value: str, domain: str, path: str = "/") -> None:
         self._browser.set_simple_cookie(name, value, domain, path)
+
+    def clear_cookie(self, name: str, domain: str, path: str = "/") -> None:
+        with suppress(KeyError):
+            self._browser.cookiejar.clear(domain, path, name)
 
     def open(
         self,

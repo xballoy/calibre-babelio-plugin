@@ -23,6 +23,9 @@ class UrllibBrowser:
     def set_simple_cookie(self, name: str, value: str, domain: str, path: str = "/") -> None:
         self._cookies[name] = value
 
+    def clear_cookie(self, name: str, domain: str, path: str = "/") -> None:
+        self._cookies.pop(name, None)
+
     def open(
         self,
         url: str,
