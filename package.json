@@ -1,6 +1,6 @@
 {
   "name": "calibre-babelio-plugin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "packageManager": "pnpm@12.30.1",
   "engines": {
