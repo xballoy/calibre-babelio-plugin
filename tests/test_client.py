@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from calibre_babelio.client import (
+    _DEFAULT_USER_AGENT,
     _SHARED_REQUEST_STATE,
     BabelioClient,
     ConnectionResult,
@@ -43,6 +44,7 @@ class FakeBrowser:
         self.user_agent: str | None = None
         self.headers: dict[str, str] = {}
         self.cookies: list[tuple[str, str, str]] = []
+        self.cleared_cookies: list[tuple[str, str]] = []
         self.opened: list[str] = []
 
     def set_user_agent(self, newval: str) -> None:
@@ -53,6 +55,9 @@ class FakeBrowser:
 
     def set_simple_cookie(self, name: str, value: str, domain: str, path: str = "/") -> None:
         self.cookies.append((name, value, domain))
+
+    def clear_cookie(self, name: str, domain: str, path: str = "/") -> None:
+        self.cleared_cookies.append((name, domain))
 
     def open(
         self,
@@ -70,9 +75,9 @@ class FakeBrowser:
         return self._final_url
 
 
-def _client(browser: FakeBrowser, **kwargs: object) -> BabelioClient:
+def _client(browser: FakeBrowser, *, cookie: str = "token", **kwargs: object) -> BabelioClient:
     kwargs.setdefault("_shared", _SharedRequestState())
-    return BabelioClient(browser, "token", "UA/1.0", min_interval=0.0, **kwargs)  # type: ignore[arg-type]
+    return BabelioClient(browser, cookie, "UA/1.0", min_interval=0.0, **kwargs)  # type: ignore[arg-type]
 
 
 def _http_error(code: int) -> urllib.error.HTTPError:
@@ -127,46 +132,52 @@ def test_fetch_image_403_raises_blocked() -> None:
         client.fetch_image(_COVER_URL)
 
 
-def test_fetch_image_blank_cookie_raises_token_missing_without_network() -> None:
+@pytest.mark.parametrize("cookie", ["", "   "])
+def test_blank_token_sends_the_request_without_a_token_cookie(cookie: str) -> None:
     browser = FakeBrowser(b"img")
-    client = BabelioClient(browser, "", "UA/1.0", min_interval=0.0, _shared=_SharedRequestState())
+    client = _client(browser, cookie=cookie)
+
+    assert client.fetch_image(_COVER_URL) == b"img"
+
+    assert browser.opened == [_COVER_URL]
+    assert browser.cookies == []
+    assert browser.cleared_cookies == [("jstsToken", "www.babelio.com")]
+
+
+def test_configured_token_is_sent_trimmed() -> None:
+    browser = FakeBrowser(b"img")
+
+    _client(browser, cookie=" token\n")
+
+    assert browser.cookies == [("jstsToken", "token", "www.babelio.com")]
+
+
+def test_blank_user_agent_falls_back_to_the_default() -> None:
+    browser = FakeBrowser(b"img")
+
+    BabelioClient(browser, "token", " ", _shared=_SharedRequestState())
+
+    assert browser.user_agent == _DEFAULT_USER_AGENT
+
+
+def test_block_without_a_token_raises_token_missing() -> None:
+    client = _client(FakeBrowser(error=_http_error(403)), cookie="")
 
     with pytest.raises(BabelioTokenMissing):
         client.fetch_image(_COVER_URL)
 
-    assert browser.opened == []
 
+def test_blocks_without_a_token_trip_the_circuit_breaker(tmp_path: Path) -> None:
+    browser = FakeBrowser(error=_http_error(403))
+    client = _client(browser, cookie="", lockfile_path=tmp_path / "circuit.lock", block_threshold=2)
 
-def test_fetch_image_whitespace_only_cookie_raises_token_missing() -> None:
-    browser = FakeBrowser(b"img")
-    client = BabelioClient(
-        browser, "   ", "UA/1.0", min_interval=0.0, _shared=_SharedRequestState()
-    )
-
-    with pytest.raises(BabelioTokenMissing):
-        client.fetch_image(_COVER_URL)
-
-    assert browser.opened == []
-
-
-def test_blank_cookie_never_trips_the_circuit_breaker(tmp_path: Path) -> None:
-    lockfile = tmp_path / "circuit.lock"
-    browser = FakeBrowser(b"img")
-    client = BabelioClient(
-        browser,
-        "",
-        "UA/1.0",
-        min_interval=0.0,
-        lockfile_path=lockfile,
-        block_threshold=2,
-        _shared=_SharedRequestState(),
-    )
-
-    for _ in range(5):
+    for _ in range(2):
         with pytest.raises(BabelioTokenMissing):
             client.fetch_image(_COVER_URL)
 
-    assert not lockfile.exists()
+    with pytest.raises(CircuitBreakerOpen):
+        client.fetch_image(_COVER_URL)
+    assert len(browser.opened) == 2
 
 
 def test_fetch_image_non_403_http_error_propagates() -> None:
@@ -381,12 +392,12 @@ def test_connection_ok() -> None:
     assert result.detail == ""
 
 
-def test_connection_blank_cookie_returns_token_missing() -> None:
-    client = BabelioClient(
-        FakeBrowser(b""), "", "UA/1.0", min_interval=0.0, _shared=_SharedRequestState()
-    )
+def test_connection_without_a_token_is_ok_when_babelio_accepts_it() -> None:
+    assert _client(FakeBrowser(b"ok"), cookie="").test_connection().ok
 
-    result = client.test_connection()
+
+def test_connection_blocked_without_a_token_returns_token_missing() -> None:
+    result = _client(FakeBrowser(error=_http_error(403)), cookie="").test_connection()
 
     assert result.status is ConnectionStatus.TOKEN_MISSING
     assert not result.ok

@@ -18,8 +18,9 @@ _TOKEN_EXPIRED_MESSAGE = (
 )
 
 _TOKEN_MISSING_MESSAGE = (
-    "No Babelio jstsToken cookie is configured: copy one from your browser "
-    "(DevTools → Application → Cookies → www.babelio.com → jstsToken) into plugin settings."
+    "Babelio asked for a security check and no jstsToken cookie is configured: copy one from "
+    "your browser (DevTools → Application → Cookies → www.babelio.com → jstsToken) into plugin "
+    "settings."
 )
 
 
@@ -33,8 +34,9 @@ def cookie_expired_message() -> str:
 
 def token_missing_message() -> str:
     return _(
-        "No Babelio jstsToken cookie is configured: paste one in the plugin settings "
-        "(Preferences → Metadata download → Babelio → Configure) before importing."
+        "Babelio asked for a security check and no jstsToken cookie is configured: follow the "
+        "steps in the plugin settings (Preferences → Metadata download → Babelio → Configure) "
+        "to copy one from your browser."
     )
 
 
@@ -47,11 +49,11 @@ def circuit_open_message() -> str:
 
 
 class BabelioBlocked(Exception):
-    """Raised on HTTP 403: an expired or invalid `jstsToken`."""
+    """Raised on HTTP 403."""
 
 
 class BabelioTokenMissing(BabelioBlocked):
-    """Raised when no `jstsToken` is configured; no request is attempted."""
+    """Raised on HTTP 403 when no `jstsToken` is configured."""
 
 
 class CircuitBreakerOpen(Exception):

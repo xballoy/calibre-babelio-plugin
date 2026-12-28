@@ -90,3 +90,15 @@ def test_run_workers_circuit_breaker_error_returns_circuit_open_message() -> Non
     message = plugin._run_workers(cast("list[Worker]", workers), abort)
 
     assert message == circuit_open_message()
+
+
+def test_run_workers_prefers_the_token_message_over_the_circuit_breaker() -> None:
+    plugin = Babelio()
+    workers = [
+        StubWorker(error=CircuitBreakerOpen(3600)),
+        StubWorker(error=BabelioTokenMissing("no token configured")),
+    ]
+
+    message = plugin._run_workers(cast("list[Worker]", workers), threading.Event())
+
+    assert message == token_missing_message()

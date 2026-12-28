@@ -21,6 +21,7 @@ def test_cookie_expired_message_names_the_token_and_settings_path() -> None:
 def test_token_missing_message_names_the_token_and_settings_path() -> None:
     message = token_missing_message()
 
+    assert "security check" in message
     assert "jstsToken" in message
     assert "Configure" in message
 

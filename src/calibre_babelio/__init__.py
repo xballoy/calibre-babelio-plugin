@@ -163,10 +163,10 @@ class Babelio(Source):  # type: ignore[misc]
             return None
         if workers and all(worker.error is not None for worker in workers):
             for worker in workers:
-                if isinstance(worker.error, CircuitBreakerOpen):
+                if isinstance(worker.error, BabelioTokenMissing):
                     return message_for_error(worker.error)
             for worker in workers:
-                if isinstance(worker.error, BabelioTokenMissing):
+                if isinstance(worker.error, CircuitBreakerOpen):
                     return message_for_error(worker.error)
             error = workers[0].error
             assert error is not None
