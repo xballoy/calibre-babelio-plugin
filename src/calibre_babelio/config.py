@@ -165,8 +165,8 @@ class ConfigWidget(QWidget):  # type: ignore[misc]
         self.min_interval.setSuffix(" s")
         self.min_interval.setToolTip(
             _(
-                "Minimum pause between requests to Babelio. Higher is slower but safer against "
-                "rate-limiting."
+                "Minimum pause between requests to Babelio. Each pause is randomly extended, up to "
+                "twice this value. Higher is slower but safer against rate-limiting."
             )
         )
         form.addRow(_("Minimum delay between requests:"), self.min_interval)
