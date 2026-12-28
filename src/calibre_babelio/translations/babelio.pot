@@ -9,55 +9,55 @@ msgid ""
 msgstr ""
 "Project-Id-Version: calibre-babelio-plugin 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-08 23:46-0500\n"
+"POT-Creation-Date: 2026-12-28 16:11-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: src/calibre_babelio/__init__.py:33
 msgid "Downloads metadata and covers from Babelio (babelio.com)"
 msgstr ""
 
-#: src/calibre_babelio/config.py:105
+#: src/calibre_babelio/config.py:104
 msgid "Babelio connection (anti-bot)"
 msgstr ""
 
-#: src/calibre_babelio/config.py:110
+#: src/calibre_babelio/config.py:109
 msgid ""
 "Babelio blocks automated requests. The <b>jstsToken</b> cookie proves a "
 "request comes from a real logged-in browser session, so the plugin needs "
 "a copy of yours:"
 msgstr ""
 
-#: src/calibre_babelio/config.py:115
+#: src/calibre_babelio/config.py:114
 msgid "Open www.babelio.com in your browser and log in."
 msgstr ""
 
-#: src/calibre_babelio/config.py:118
+#: src/calibre_babelio/config.py:117
 msgid ""
 "Open DevTools (F12) → <b>Application</b> tab → <b>Storage ▸ Cookies</b> →"
 " <code>https://www.babelio.com</code>."
 msgstr ""
 
-#: src/calibre_babelio/config.py:122
+#: src/calibre_babelio/config.py:121
 msgid "Find the <b>jstsToken</b> row and copy its <b>Value</b>."
 msgstr ""
 
-#: src/calibre_babelio/config.py:124
+#: src/calibre_babelio/config.py:123
 msgid "Paste it below."
 msgstr ""
 
-#: src/calibre_babelio/config.py:127
+#: src/calibre_babelio/config.py:126
 msgid ""
 "<i>This token expires after about 3 weeks; when imports start failing, "
 "repeat these steps to paste a fresh one.</i>"
 msgstr ""
 
-#: src/calibre_babelio/config.py:141
+#: src/calibre_babelio/config.py:140
 msgid "Paste the jstsToken value here"
 msgstr ""
 
@@ -67,115 +67,115 @@ msgid ""
 "one when imports start failing."
 msgstr ""
 
-#: src/calibre_babelio/config.py:146
+#: src/calibre_babelio/config.py:147
 msgid "Babelio cookie (jstsToken):"
 msgstr ""
 
-#: src/calibre_babelio/config.py:151
+#: src/calibre_babelio/config.py:153
 msgid ""
 "Sent with every request; leave as-is unless requests are being blocked. "
 "Use the same browser you copied the cookie from for best results."
 msgstr ""
 
-#: src/calibre_babelio/config.py:154
+#: src/calibre_babelio/config.py:157
 msgid "Browser User-Agent (optional):"
 msgstr ""
 
-#: src/calibre_babelio/config.py:161
+#: src/calibre_babelio/config.py:165
 msgid ""
 "Minimum pause between requests to Babelio. Higher is slower but safer "
 "against rate-limiting."
 msgstr ""
 
-#: src/calibre_babelio/config.py:164
+#: src/calibre_babelio/config.py:169
 msgid "Minimum delay between requests:"
 msgstr ""
 
-#: src/calibre_babelio/config.py:167 src/calibre_babelio/config.py:240
-#: src/calibre_babelio/config.py:262 src/calibre_babelio/config.py:267
+#: src/calibre_babelio/config.py:172 src/calibre_babelio/config.py:243
+#: src/calibre_babelio/config.py:264 src/calibre_babelio/config.py:269
 msgid "Test connection"
 msgstr ""
 
-#: src/calibre_babelio/config.py:178
+#: src/calibre_babelio/config.py:183
 msgid "Metadata to import"
 msgstr ""
 
-#: src/calibre_babelio/config.py:180
+#: src/calibre_babelio/config.py:185
 msgid "Choose which fields to fetch from Babelio."
 msgstr ""
 
-#: src/calibre_babelio/config.py:184
+#: src/calibre_babelio/config.py:189
 msgid "Comments"
 msgstr ""
 
-#: src/calibre_babelio/config.py:185
+#: src/calibre_babelio/config.py:190
 msgid "Published date"
 msgstr ""
 
-#: src/calibre_babelio/config.py:186
+#: src/calibre_babelio/config.py:191
 msgid "Publisher"
 msgstr ""
 
-#: src/calibre_babelio/config.py:187
+#: src/calibre_babelio/config.py:192
 msgid "Rating"
 msgstr ""
 
-#: src/calibre_babelio/config.py:188
+#: src/calibre_babelio/config.py:193
 msgid "Series"
 msgstr ""
 
-#: src/calibre_babelio/config.py:189
+#: src/calibre_babelio/config.py:194
 msgid "Tags"
 msgstr ""
 
-#: src/calibre_babelio/config.py:198
+#: src/calibre_babelio/config.py:203
 msgid "Advanced options"
 msgstr ""
 
-#: src/calibre_babelio/config.py:206
+#: src/calibre_babelio/config.py:211
 msgid ""
 "How many search hits to look up; higher finds more but is slower and "
 "riskier."
 msgstr ""
 
-#: src/calibre_babelio/config.py:208
+#: src/calibre_babelio/config.py:213
 msgid "Max results:"
 msgstr ""
 
-#: src/calibre_babelio/config.py:210
+#: src/calibre_babelio/config.py:215
 msgid "Allow cover download"
 msgstr ""
 
-#: src/calibre_babelio/config.py:215
+#: src/calibre_babelio/config.py:220
 msgid "Higher = more diagnostic logging."
 msgstr ""
 
-#: src/calibre_babelio/config.py:216
+#: src/calibre_babelio/config.py:221
 msgid "Verbosity:"
 msgstr ""
 
-#: src/calibre_babelio/config.py:240
+#: src/calibre_babelio/config.py:243
 msgid "Enter a jstsToken cookie first."
 msgstr ""
 
-#: src/calibre_babelio/config.py:245
+#: src/calibre_babelio/config.py:247
 msgid "Testing…"
 msgstr ""
 
-#: src/calibre_babelio/config.py:260
+#: src/calibre_babelio/config.py:262
 msgid "Connection OK"
 msgstr ""
 
-#: src/calibre_babelio/config.py:277
+#: src/calibre_babelio/config.py:279
 #, python-brace-format
 msgid "Connection failed: {error}"
 msgstr ""
 
-#: src/calibre_babelio/config.py:285
+#: src/calibre_babelio/config.py:287
 msgid "Babelio settings"
 msgstr ""
 
-#: src/calibre_babelio/config.py:286
+#: src/calibre_babelio/config.py:289
 msgid ""
 "The Babelio cookie and User-Agent are both required for imports to work. "
 "Saving anyway, but identify will fail until they are filled in."
@@ -195,7 +195,11 @@ msgid ""
 "importing."
 msgstr ""
 
-#: src/calibre_babelio/errors.py:42
-msgid "Babelio access is temporarily blocked to avoid an IP ban; try again later."
+#: src/calibre_babelio/errors.py:43
+msgid ""
+"Babelio access is temporarily blocked to avoid an IP ban: try again "
+"later, or run “Test connection” in the plugin settings (Preferences → "
+"Metadata download → Babelio → Configure), which lifts the block if "
+"Babelio accepts it."
 msgstr ""
 

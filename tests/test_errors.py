@@ -26,7 +26,11 @@ def test_token_missing_message_names_the_token_and_settings_path() -> None:
 
 
 def test_circuit_open_message_explains_the_block() -> None:
-    assert "temporarily blocked" in circuit_open_message()
+    message = circuit_open_message()
+
+    assert "temporarily blocked" in message
+    assert "Test connection" in message
+    assert "Configure" in message
 
 
 def test_message_for_error_maps_circuit_breaker_open() -> None:
