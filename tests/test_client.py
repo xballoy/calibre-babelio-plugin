@@ -263,6 +263,114 @@ def test_repeated_blocks_trip_the_circuit_breaker(tmp_path: Path) -> None:
         client.fetch_image(_COVER_URL)
 
 
+def test_blocks_are_counted_across_clients(tmp_path: Path) -> None:
+    lockfile = tmp_path / "circuit.lock"
+    shared = _SharedRequestState()
+    browser = FakeBrowser(error=_http_error(403))
+
+    for _ in range(3):
+        with pytest.raises(BabelioBlocked):
+            _client(browser, lockfile_path=lockfile, _shared=shared).search("test")
+
+    with pytest.raises(CircuitBreakerOpen):
+        _client(browser, lockfile_path=lockfile, _shared=shared).search("test")
+    assert len(browser.opened) == 3
+
+
+def test_success_from_another_client_resets_the_block_count(tmp_path: Path) -> None:
+    lockfile = tmp_path / "circuit.lock"
+    shared = _SharedRequestState()
+    blocked = _client(
+        FakeBrowser(error=_http_error(403)),
+        lockfile_path=lockfile,
+        block_threshold=2,
+        _shared=shared,
+    )
+    accepted = _client(FakeBrowser(b"ok"), lockfile_path=lockfile, _shared=shared)
+
+    with pytest.raises(BabelioBlocked):
+        blocked.search("test")
+    accepted.search("test")
+    with pytest.raises(BabelioBlocked):
+        blocked.search("test")
+
+    assert not lockfile.exists()
+
+
+def test_external_cover_hosts_do_not_affect_the_block_count(tmp_path: Path) -> None:
+    lockfile = tmp_path / "circuit.lock"
+    shared = _SharedRequestState()
+    external_url = "https://m.media-amazon.com/I/51abc.jpg"
+    blocked = _client(
+        FakeBrowser(error=_http_error(403)),
+        lockfile_path=lockfile,
+        block_threshold=2,
+        _shared=shared,
+    )
+    accepted = _client(FakeBrowser(b"img"), lockfile_path=lockfile, _shared=shared)
+
+    for _ in range(2):
+        with pytest.raises(urllib.error.HTTPError):
+            blocked.fetch_image(external_url)
+    assert not lockfile.exists()
+
+    with pytest.raises(BabelioBlocked):
+        blocked.search("test")
+    accepted.fetch_image(external_url)
+    with pytest.raises(BabelioBlocked):
+        blocked.search("test")
+    assert lockfile.exists()
+
+
+def test_requests_queued_behind_the_tripping_block_are_refused(tmp_path: Path) -> None:
+    shared = _SharedRequestState()
+    browser = FakeBrowser(error=_http_error(403))
+    client = _client(
+        browser, lockfile_path=tmp_path / "circuit.lock", block_threshold=1, _shared=shared
+    )
+    errors: list[Exception] = []
+
+    def fetch() -> None:
+        try:
+            client.search("test")
+        except (BabelioBlocked, CircuitBreakerOpen) as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=fetch) for _ in range(4)]
+    with shared.request_lock:
+        for thread in threads:
+            thread.start()
+        time.sleep(0.05)
+    for thread in threads:
+        thread.join()
+
+    assert len(browser.opened) == 1
+    assert sum(isinstance(error, CircuitBreakerOpen) for error in errors) == 3
+
+
+def test_passing_connection_test_closes_an_open_circuit(tmp_path: Path) -> None:
+    lockfile = tmp_path / "circuit.lock"
+    lockfile.touch()
+    browser = FakeBrowser(b"ok")
+    client = _client(browser, lockfile_path=lockfile)
+
+    assert client.test_connection().ok
+
+    client.fetch_image(_COVER_URL)
+    assert not lockfile.exists()
+    assert browser.opened[-1] == _COVER_URL
+
+
+def test_failing_connection_test_keeps_the_circuit_open(tmp_path: Path) -> None:
+    lockfile = tmp_path / "circuit.lock"
+    lockfile.touch()
+    client = _client(FakeBrowser(error=_http_error(403)), lockfile_path=lockfile)
+
+    assert not client.test_connection().ok
+
+    assert lockfile.exists()
+
+
 def test_connection_ok() -> None:
     client = _client(FakeBrowser(b"<html></html>", final_url=f"{_COVER_URL}"))
 

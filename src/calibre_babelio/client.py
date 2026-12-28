@@ -56,11 +56,12 @@ def _full_resolution_url(url: str) -> str:
 # browser, so the request lock must be process-wide: a per-client lock would let workers
 # surviving an aborted call race the next call's client through the same browser.
 class _SharedRequestState:
-    __slots__ = ("last_request_at", "request_lock")
+    __slots__ = ("consecutive_blocks", "last_request_at", "request_lock")
 
     def __init__(self) -> None:
         self.request_lock = threading.Lock()
         self.last_request_at = 0.0
+        self.consecutive_blocks = 0
 
 
 _SHARED_REQUEST_STATE = _SharedRequestState()
@@ -137,8 +138,6 @@ class BabelioClient:
         self._sleep = _sleep
         self._now_wall = _now_wall
         self._shared = _shared
-        self._consecutive_blocks = 0
-        self._lock = threading.Lock()
         self._setup_browser()
 
     def _setup_browser(self) -> None:
@@ -199,6 +198,7 @@ class BabelioClient:
             return ConnectionResult(ConnectionStatus.CIRCUIT_OPEN, str(exc))
         except Exception as exc:  # noqa: BLE001 - UI button must report any failure, never raise.
             return ConnectionResult(ConnectionStatus.ERROR, str(exc))
+        self._lockfile_path.unlink(missing_ok=True)
         return ConnectionResult(ConnectionStatus.OK)
 
     def _fetch(
@@ -213,23 +213,25 @@ class BabelioClient:
     ) -> FetchResult:
         if not self._cookie.strip():
             raise BabelioTokenMissing(_TOKEN_MISSING_MESSAGE)
-        if check_circuit:
-            self._check_circuit()
+        is_babelio = urllib.parse.urlsplit(url).hostname == _COOKIE_DOMAIN
         with self._shared.request_lock:
+            if check_circuit:
+                self._check_circuit()
             self._wait_rate_limit()
             try:
                 response = self._browser.open(url, data, timeout, headers=extra_headers)
             except urllib.error.HTTPError as exc:
-                if exc.code == _HTTP_FORBIDDEN:
+                if is_babelio and exc.code == _HTTP_FORBIDDEN:
                     self._on_block(record_blocks)  # raises BabelioBlocked
-                raise  # non-403 HTTPError surfaces unchanged
+                raise  # any other HTTPError surfaces unchanged
             body = response.read()
             final_url = self._browser.geturl()
-        self._on_success()
+            if is_babelio:
+                self._shared.consecutive_blocks = 0
         return FetchResult(body, final_url)
 
     def _wait_rate_limit(self) -> None:
-        # Caller holds `request_lock`, which is what guards `last_request_at`.
+        # Caller holds `request_lock`, which is what guards `_SharedRequestState`.
         shared = self._shared
         elapsed = self._clock() - shared.last_request_at
         if elapsed < self._min_interval:
@@ -246,18 +248,12 @@ class BabelioClient:
         if age < self._cooldown:
             raise CircuitBreakerOpen(self._cooldown - age)
         self._lockfile_path.unlink(missing_ok=True)
-        with self._lock:
-            self._consecutive_blocks = 0
-
-    def _on_success(self) -> None:
-        with self._lock:
-            self._consecutive_blocks = 0
+        self._shared.consecutive_blocks = 0
 
     def _on_block(self, record_blocks: bool) -> None:
         if record_blocks:
-            with self._lock:
-                self._consecutive_blocks += 1
-                if self._consecutive_blocks >= self._block_threshold:
-                    self._lockfile_path.touch()
-                    self._consecutive_blocks = 0
+            self._shared.consecutive_blocks += 1
+            if self._shared.consecutive_blocks >= self._block_threshold:
+                self._lockfile_path.touch()
+                self._shared.consecutive_blocks = 0
         raise BabelioBlocked(_TOKEN_EXPIRED_MESSAGE)

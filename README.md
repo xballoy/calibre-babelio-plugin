@@ -76,7 +76,8 @@ library, not for bulk harvesting:
 - Keep the request interval at **1.2 s or higher**.
 - Keep **Max results** low.
 - The plugin trips a **~23 h circuit breaker** after repeated HTTP 403 blocks and refuses further
-  requests during that window, to avoid getting your IP banned.
+  requests during that window or until Calibre restarts, to avoid getting your IP banned. A
+  successful **Test connection** lifts it early.
 
 ## Development
 

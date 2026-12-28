@@ -39,7 +39,11 @@ def token_missing_message() -> str:
 
 
 def circuit_open_message() -> str:
-    return _("Babelio access is temporarily blocked to avoid an IP ban; try again later.")
+    return _(
+        "Babelio access is temporarily blocked to avoid an IP ban: try again later, or run "
+        "“Test connection” in the plugin settings (Preferences → Metadata download → Babelio → "
+        "Configure), which lifts the block if Babelio accepts it."
+    )
 
 
 class BabelioBlocked(Exception):
